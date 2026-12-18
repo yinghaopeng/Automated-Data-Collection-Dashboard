@@ -1,0 +1,2 @@
+# Backwards-compatible name for the main environment.
+-r requirements.txt

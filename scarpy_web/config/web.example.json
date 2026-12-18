@@ -1,0 +1,14 @@
+{
+  "port": 18766,
+  "data_dir": "data",
+  "providers": {
+    "youtube": true,
+    "bilibili": true,
+    "greenvideo": true,
+    "bugpk": true,
+    "wanyi": true,
+    "direct": true
+  },
+  "green_video_proxy": "",
+  "youtube_public_without_session": true
+}

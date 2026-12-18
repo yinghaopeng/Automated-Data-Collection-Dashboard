@@ -1,0 +1,5 @@
+# Browser support shared by Bilibili and GreenVideo.
+playwright==1.58.0
+greenlet==3.5.6
+pyee==13.0.1
+typing_extensions==4.16.0

@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>视频采集工作台 · 结果与历史</title>
+<style>
+:root {
+  color-scheme: dark;
+  --base: #10131a;
+  --rail: #141822;
+  --panel: #191e2a;
+  --hover: #222838;
+  --line: #30374a;
+  --text: #f1f2f7;
+  --muted: #aab3c5;
+  --accent: #c8baff;
+  --accent-ink: #211936;
+  --accent-fill: #352d51;
+  --accent-border: #66548d;
+  --success: #a3e6c8;
+  --warning: #f8d494;
+  --error: #ffb6bc;
+  --radius: 11px;
+  background: var(--base);
+  color: var(--text);
+  font: 14px/1.5 system-ui, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  display: grid;
+  grid-template-columns: clamp(164px, 15vw, 205px) minmax(0, 1fr);
+  min-height: 100dvh;
+  margin: 0;
+}
+
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: 1.22; overflow-wrap: anywhere; }
+h1 { font-size: clamp(27px, 3.1vw, 42px); font-weight: 680; }
+h2 { font-size: 16px; font-weight: 650; }
+h3 { font-size: 15px; font-weight: 630; }
+small, .muted, .batch-note { color: var(--muted); }
+a { color: var(--accent); text-underline-offset: 3px; }
+
+button, input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--rail);
+  color: var(--text);
+  font: inherit;
+}
+button { cursor: pointer; }
+button:not(:disabled):hover { background: var(--hover); }
+button:disabled { opacity: .55; cursor: default; }
+textarea { resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+:is(button, a, input, select, textarea, summary, video, .table-wrap):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 630;
+}
+button.primary:not(:disabled):hover { background: #ddd2ff; }
+button.danger { border-color: #71505a; color: var(--error); }
+button.danger:not(:disabled):hover { background: #402a36; }
+
+.workspace-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  height: 100dvh;
+  padding: 25px 14px;
+  border-inline-end: 1px solid var(--line);
+  background: var(--rail);
+}
+.logo { display: flex; align-items: center; gap: 9px; font-weight: 680; }
+.mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.workspace-sidebar nav { display: grid; gap: 5px; }
+.workspace-sidebar nav button {
+  padding-inline: 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+}
+.workspace-sidebar nav :is(.active, [aria-current="page"], [aria-pressed="true"]) {
+  border-color: var(--accent-border);
+  background: var(--accent-fill);
+  color: var(--accent);
+}
+.local { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.workspace-sidebar .local { margin-top: auto; }
+.dot { flex: 0 0 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+.workbench-main {
+  min-width: 0;
+  width: 100%;
+  max-width: 1660px;
+  margin-inline: auto;
+  padding: clamp(16px, 3.2vw, 46px);
+}
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 20px;
+}
+.heading p { margin-top: 6px; color: var(--muted); }
+.history-actions, #matches, .match-list { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.stats, .result-summary { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 8px; }
+.stats { margin-bottom: 18px; }
+.stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 7px; color: var(--muted); }
+.stat > span { font-size: 12px; }
+.stat strong { color: var(--text); font-size: 19px; font-variant-numeric: tabular-nums; }
+.result-summary .stat.is-available strong { color: var(--success); }
+
+.results-layout, .history-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(216px, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.history-layout { grid-template-columns: minmax(0, 1fr) minmax(218px, 282px); }
+.panel, .history-inspector, .result-preview, .batch-queue {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.panel, .result-preview { overflow: clip; }
+.toolbar, .foot { padding: 13px 14px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 7px; }
+.toolbar input { flex: 1 1 177px; }
+.toolbar select { flex: 0 1 auto; }
+#lookup {
+  margin: 0 14px 13px;
+  padding: 9px 11px;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  background: var(--accent-fill);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+#matches:not(:empty) { margin-top: 7px; }
+#matches button { text-align: left; }
+.table-wrap { width: 100%; overflow-x: auto; }
+table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; }
+th, td {
+  padding: 8px 9px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+th { color: var(--muted); font-size: 12px; font-weight: 620; }
+thead { background: var(--rail); }
+tr.is-selected { background: var(--accent-fill); }
+tbody tr:hover:not(.is-selected) { background: var(--hover); }
+.name {
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 640;
+  text-align: left;
+}
+button.name:not(:disabled):hover { background: transparent; text-decoration: underline; }
+.name[aria-pressed="true"] { color: var(--accent); }
+.status { color: var(--muted); font-size: 12px; }
+.badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #2a3143;
+  color: #d5dbea;
+  font-size: 11px;
+  font-weight: 570;
+  overflow-wrap: anywhere;
+}
+.badge.blue { background: var(--accent-fill); color: var(--accent); }
+.badge[data-tone="success"] { background: #263e3a; color: var(--success); }
+.badge[data-tone="warning"] { background: #43392e; color: var(--warning); }
+.badge[data-tone="error"] { background: #462d37; color: var(--error); }
+.empty { padding: 27px 14px; color: var(--muted); text-align: center; }
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pager { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.pager button { min-width: 37px; }
+.history-inspector { padding: 15px; overflow-wrap: anywhere; }
+#inspector-name { margin-top: 10px; color: var(--accent); font-size: 18px; font-weight: 650; }
+#inspector-empty { margin-top: 8px; color: var(--muted); }
+.history-inspector dl, #detail-fields { display: grid; gap: 9px 12px; margin-top: 12px; }
+.history-inspector dl { grid-template-columns: minmax(68px, auto) minmax(0, 1fr); }
+.history-inspector dt, #detail-fields dt { color: var(--muted); font-size: 12px; }
+.history-inspector dd, #detail-fields dd { overflow-wrap: anywhere; }
+#inspector-record button { margin-top: 12px; }
+
+.batch-tools, .result-tools, .batch-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.batch-field { display: grid; flex: 0 1 auto; gap: 4px; max-width: 100%; }
+.batch-field > span, .single-batch { color: var(--muted); font-size: 12px; }
+.batch-field:has(select[aria-label='选择采集批次']), .result-tools input { flex: 1 1 210px; }
+.single-batch { overflow-wrap: anywhere; }
+.batch-actions { align-items: center; gap: 6px 13px; }
+.batch-actions a { padding-block: 7px; font-size: 12px; }
+.batch-note { margin: 6px 0 12px; font-size: 12px; overflow-wrap: anywhere; }
+.batch-note:empty { display: none; }
+.batch-note summary { cursor: pointer; }
+
+.batch-queue { padding: 11px; }
+.batch-queue h2 { margin: 2px 3px 9px; }
+.queue-list { display: grid; gap: 5px; max-height: min(58vh, 540px); overflow: auto; padding: 2px; }
+.queue-item {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+.queue-item[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-fill);
+  color: var(--accent);
+}
+.queue-title { font-weight: 570; overflow-wrap: anywhere; }
+.queue-status { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; color: var(--muted); font-size: 12px; }
+.video-card { min-width: 0; }
+.video-title { padding: 14px 15px; }
+.video-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.video-title h2 { margin-top: 6px; font-size: clamp(18px, 2.2vw, 25px); }
+.video-body { display: grid; gap: 8px; padding: 12px 15px; overflow-wrap: anywhere; }
+.video-body:empty { display: none; }
+.result-preview video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(55vh, 560px);
+  background: #0c0e14;
+  object-fit: contain;
+}
+.video-metrics {
+  display: grid;
+  grid-template-columns: .85fr 1.45fr 1fr;
+  border-bottom: 1px solid var(--line);
+  background: var(--rail);
+  font-variant-numeric: tabular-nums;
+}
+.video-metrics > div { min-width: 0; padding: 9px 10px; }
+.video-metrics > div + div { border-inline-start: 1px solid var(--line); }
+.video-metrics dt { color: var(--muted); font-size: 11px; }
+.video-metrics dd { margin-top: 3px; font-weight: 600; overflow-wrap: anywhere; }
+.video-metrics small { display: inline-block; margin-inline-start: 3px; font-size: 11px; }
+.no-video {
+  display: grid;
+  min-height: 120px;
+  place-items: center;
+  padding: 12px;
+  border-block: 1px solid var(--line);
+  background: var(--rail);
+  color: var(--muted);
+  text-align: center;
+}
+.media-link { display: inline-block; margin: 10px 15px 3px; }
+.match-list { align-items: center; }
+.match-list button { text-align: left; }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#history-feedback {
+  margin: 0 0 13px;
+  padding: 9px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  background: var(--accent-fill);
+}
+#history-feedback button + button { margin-inline-start: 5px; }
+
+dialog {
+  width: min(100% - 28px, 490px);
+  max-height: calc(100dvh - 28px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  overflow: auto;
+}
+dialog::backdrop { background: rgb(7 9 14 / .75); }
+dialog h2 { margin: 0 0 12px; font-size: 22px; }
+#detail {
+  position: fixed;
+  inset: 14px 14px 14px auto;
+  margin: 0;
+}
+#detail-name { padding-inline-end: 35px; margin: 10px 0; }
+#detail-fields { grid-template-columns: 105px minmax(0, 1fr); }
+.detail-note, #entry-message { margin-block: 10px; color: var(--muted); font-size: 12px; }
+.close { float: inline-end; min-width: 36px; }
+#record-actions, #record-form, #delete-prompt { margin-top: 14px; }
+#record-actions, #record-form > div { display: flex; flex-wrap: wrap; gap: 7px; }
+#delete-message { margin-bottom: 9px; }
+#record-error { margin-top: 8px; color: var(--error); overflow-wrap: anywhere; }
+#record-error:empty { display: none; }
+#entry-form label, #record-form label { display: grid; gap: 4px; }
+#record-form label { margin-bottom: 9px; }
+#record-form small { display: block; margin-bottom: 10px; }
+
+@media (max-width: 1040px) {
+  .history-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 850px) {
+  .results-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  .workspace-sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    height: auto;
+    padding: 9px 12px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .workspace-sidebar nav { display: flex; flex-wrap: wrap; }
+  .workspace-sidebar .local { margin: 0; }
+}
+@media (max-width: 485px) {
+  .workbench-main { padding: 12px; }
+  .heading { gap: 9px; margin-bottom: 14px; }
+  .stats, .result-summary { column-gap: 10px; }
+  .workspace-sidebar .local { display: none; }
+  .batch-field, .toolbar select { flex: 1 1 130px; }
+  .result-tools input { flex-basis: 160px; }
+  table { min-width: 350px; }
+  th, td { padding: 6px 5px; font-size: 12px; }
+  .history-inspector { padding: 11px; }
+  .history-inspector dl, #detail-fields { grid-template-columns: 77px minmax(0, 1fr); }
+  .video-metrics > div { padding: 6px; }
+  .video-metrics dd { font-size: 12px; }
+  #detail { inset: 7px 7px 7px auto; width: calc(100% - 14px); }
+}
+@media (pointer: coarse) {
+  :is(button, input, select, textarea, button.name) { min-height: 44px; }
+  :is(input, select, textarea) { font-size: 16px; }
+}
+
+.download-search-tools { margin-bottom: 16px; }
+.manual-source { display: flex; gap: 20px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.manual-source button { padding: 6px 1px 10px; margin-bottom: -1px; color: var(--muted); background: none; border: 0; border-radius: 0; border-bottom: 2px solid transparent; }
+.manual-source button[aria-pressed="true"] { color: var(--accent); font-weight: 650; border-color: var(--accent); }
+.manual-source button:hover { color: var(--accent); }
+.link-entry { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 16px; }
+.link-entry .link-urls { flex: 1 1 420px; min-width: 0; }
+.link-urls > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.link-urls textarea { min-width: 0; width: 100%; line-height: 1.55; min-height: 76px; }
+.link-settings { display: grid; gap: 10px; max-width: 100%; }
+.link-settings > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.link-settings label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.link-settings input[type="checkbox"] { margin: 0; width: 15px; height: 15px; min-height: 0; accent-color: var(--accent); }
+.link-settings button { flex: 1; white-space: nowrap; }
+.link-settings { min-width: min(100%, 324px); }
+.link-settings > div:first-child { justify-content: space-between; }
+.link-settings :is(select, input) { max-width: 100%; }
+.link-settings .link-force { font-size: 12px; color: var(--muted); }
+.link-settings .media-title { display: flex; width: 100%; }
+.media-title input { flex: 1; min-width: 0; }
+.link-entry .media-help { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; color: var(--muted); font-size: 13px; }
+.media-help a { color: var(--accent); }
+.link-entry [hidden], .download-video [hidden] { display: none !important; }
+.media-retry { font-size: 12px; padding: 5px 10px; margin-top: 6px; color: var(--accent); }
+.link-provider { display: block; font-size: 11px; margin-top: 3px; color: var(--accent); }
+.link-entry:is([data-provider="greenvideo"], [data-provider="bugpk"], [data-provider="wanyi"]) #link-note { border-left: 2px solid var(--accent-border); padding-left: 10px; }
+.link-note { flex: 1 0 100%; color: var(--muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.link-part { flex: none; color: var(--accent); background: var(--accent-fill); border-radius: 5px; padding: 1px 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.download-candidate-title a { overflow-wrap: anywhere; }
+.download-keyword { flex: 1 1 220px; }
+.download-limit { flex: 0 1 110px; }
+.download-platform-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-height: 36px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.download-platform-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.download-platform-options input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.download-platform-options label:has(:disabled) { color: var(--muted); }
+.download-panel-heading, .download-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 14px;
+}
+.download-panel-heading > span, .download-selection {
+  color: var(--muted);
+  font-size: 12px;
+}
+.download-selection { border-top: 1px solid var(--line); }
+.download-selection label { display: flex; align-items: center; gap: 7px; }
+.download-pane-checkbox, .download-selection input[type="checkbox"] {
+  margin: 0;
+  min-height: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.download-candidates table { min-width: 0; }
+.download-candidates th:first-child { width: 44%; }
+.download-source { white-space: nowrap; }
+.download-candidate-title { display: flex; align-items: flex-start; gap: 9px; }
+.download-pane-checkbox { flex: 0 0 15px; margin-top: 2px; }
+.download-submit-status { margin-right: auto; color: var(--muted); }
+.download-task-list { list-style: none; margin: 0; padding: 0 11px 11px; }
+.download-job { margin: 7px 0 0; }
+.download-job-details { border: 1px solid var(--line); border-radius: 8px; }
+.download-job-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.download-job-summary::-webkit-details-marker { display: none; }
+.download-job-summary > div { display: grid; gap: 2px; }
+.download-job-summary strong::before { content: '▸'; margin-right: 6px; color: var(--accent); }
+.download-job-details[open] .download-job-summary strong::before { content: '▾'; }
+.download-job-details[open] .download-job-summary { border-bottom: 1px solid var(--line); }
+.download-job-counts, .download-job-footer, .download-video-meta { color: var(--muted); font-size: 12px; }
+.download-job-videos { list-style: none; margin: 0; padding: 0; max-height: min(58vh, 540px); overflow-y: auto; }
+.download-video { padding: 8px 9px; }
+.download-video + .download-video, .download-job-footer { border-top: 1px solid var(--line); }
+.download-video[data-status="downloading"] { background: var(--accent-fill); }
+.download-video-line, .download-video-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.download-video-line > strong { min-width: 0; overflow-wrap: anywhere; }
+.download-video-line .badge { flex-shrink: 0; white-space: nowrap; }
+.download-progress-track { height: 5px; margin-top: 7px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.download-progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.download-video[data-status="completed"] .download-progress-track > span { background: var(--success); }
+.download-video-meta { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.download-video-percent { color: var(--text); white-space: nowrap; }
+.download-job-footer { display: grid; justify-items: start; gap: 4px; padding: 7px 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .download-progress-track > span { transition: width 220ms ease; }
+}
+.download-candidates tr:has(.download-pane-checkbox:checked) { background: var(--hover); }
+.download-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+.download-tasks .empty { border-top: 1px solid var(--line); }
+/* Automatic collection. Manual search stays in its original layout. */
+.mode-switch {display:inline-flex;gap:3px;padding:4px;background:var(--rail);border:1px solid var(--line);border-radius:10px}
+.mode-switch button {background:transparent;color:var(--muted);border:1px solid transparent;font-weight:600;padding:7px 14px}
+.mode-switch button[aria-pressed="true"] {background:var(--accent-fill);color:var(--accent);border-color:var(--accent-border)}
+.mode-switch .dot {margin-left:6px;display:inline-block}
+.auto-form {display:grid;grid-template-columns:minmax(0,1fr) max-content max-content max-content 120px max-content;align-items:end;gap:9px}
+.auto-form .batch-field {min-width:0}
+.auto-form .download-platform-options {min-height:38px;background:var(--rail)}
+.auto-form .download-platform-options label {cursor:pointer}
+.auto-form textarea {min-height:65px;width:100%;line-height:1.55}
+.auto-terms small {font-size:12px;margin-left:7px}
+.auto-target input {width:100%}
+.auto-caption,.auto-toolbar,.auto-goal,.auto-source,.auto-pager {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.auto-caption,.auto-blank p,.auto-goal>span,.auto-source small,.auto-metrics span,.auto-table small {color:var(--muted);font-size:13px}
+.auto-caption {justify-content:space-between;margin:10px 0 17px}
+#auto-hint[data-alert] {color:var(--warning)}
+.auto-blank {padding:clamp(36px,7vw,84px) 16px;text-align:center}
+.auto-demo-icon {display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;color:var(--accent);background:var(--accent-fill);margin-bottom:14px}
+.auto-blank p {margin-top:7px;line-height:1.6}
+.auto-summary {padding:15px 18px;margin-bottom:14px}
+.auto-toolbar select {max-width:100%;min-width:0;width:min(100%,410px)}
+.auto-spacer,.auto-goal>div,.auto-pager span {margin-right:auto}
+.auto-goal {margin:16px 0 8px;color:var(--muted);font-variant-numeric:tabular-nums}
+.auto-goal strong {font-size:26px;line-height:1.2;color:var(--text);margin-right:6px}
+.auto-goal b {color:var(--accent);font-size:18px;margin-left:5px}
+#auto-progress {height:7px;background:var(--line)}
+#auto-progress[aria-valuenow="100"] span {background:var(--success)}
+.auto-channels {display:flex;gap:10px 28px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.auto-channel {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.auto-channel strong {color:var(--success);font-weight:600}
+.auto-channel small {font-size:12px}
+.auto-channel [data-alert] {color:var(--warning);overflow-wrap:anywhere}
+.auto-platform {color:var(--muted);white-space:nowrap;font-size:12px}
+.auto-platform[data-platform="bilibili"] {color:#9edcf5}
+.auto-platform[data-platform="youtube"] {color:#ffc0c6}
+.auto-channel .auto-platform {font-size:13px;font-weight:600}
+.auto-metrics {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:17px;row-gap:10px}
+.auto-metrics>div {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+.auto-metrics strong {font-size:18px;font-variant-numeric:tabular-nums}
+.auto-metrics .alert,.auto-source small[data-alert] {color:var(--warning)}
+.auto-metrics button,.auto-table td button {min-height:0;padding:2px 6px;color:var(--accent);font-size:12px}
+.auto-table td {vertical-align:middle}
+.auto-table table {min-width:550px}
+.auto-table th:first-child {width:32%}
+.auto-table th:nth-child(3) {width:16%}
+.auto-table th:last-child {width:19%}
+.auto-table td:nth-child(4),.auto-table td:nth-child(5) {white-space:nowrap}
+.auto-table .badge {white-space:nowrap}
+.auto-table small {display:block;margin-top:2px;font-size:12px}
+.auto-table .download-panel-heading {padding-block:10px}
+.platform-warning {border-left:3px solid var(--warning);background:#392f24;color:var(--warning);font-size:13px;padding:9px 13px;margin:0 0 14px;border-radius:6px}
+#auto-note,#auto-error {padding:10px 12px;border-radius:7px;background:#423728;color:var(--warning);margin-top:12px}
+#auto-note[data-ok] {color:var(--success);background:#20372f}
+#auto-error {color:var(--error);background:#432a35;margin-bottom:12px}
+.auto-side {display:grid;gap:14px;min-width:0}
+.auto-source {justify-content:space-between;border-top:1px solid var(--line);padding:11px 14px;font-size:13px}
+.auto-source .auto-term {overflow-wrap:anywhere;flex:1 1 85px}
+.auto-source small {font-variant-numeric:tabular-nums;font-size:12px}
+#auto-sources {max-height:min(58vh,580px);overflow-y:auto}
+#auto-streams:not(:empty) {border-top:1px solid var(--line);padding-top:5px}
+#auto-idle {border-top:1px solid var(--line)}
+#auto-review {color:var(--warning);flex-wrap:wrap;gap:5px}
+@media(max-width:1200px) {
+  .auto-form {grid-template-columns:minmax(max-content,1.45fr) repeat(3,minmax(0,1fr)) auto}
+  .auto-terms {grid-column:1/-1}
+  .auto-metrics {grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:960px) {
+  .auto-form {grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .auto-terms {grid-column:1/4}
+}
+@media(max-width:850px) {.auto-side {grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:620px) {
+  .auto-side {grid-template-columns:minmax(0,1fr)}
+  .auto-form {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .auto-platform-field,.auto-form button {grid-column:1/-1}
+  .auto-form .download-platform-options {gap:8px 24px}
+  .auto-form select,.auto-target input {padding-inline:6px}
+  .auto-summary {padding:12px}
+  .auto-goal>span {order:3;flex-basis:100%}
+  .auto-metrics>div {flex-direction:column}
+  .auto-toolbar select {width:100%}
+}
+
+</style>
+</head><body>
+<aside class="workspace-sidebar">
+  <div class="logo"><span class="mark" aria-hidden="true">▶</span><span>视频采集工作台</span></div>
+  <nav aria-label="工作台导航">
+    <button id="download-nav" type="button" aria-pressed="false" aria-controls="download-pane">下载与检索</button>
+    <button id="results-nav" type="button" aria-pressed="false">采集结果</button>
+    <button id="history-nav" type="button" aria-pressed="true">历史记录</button>
+  </nav>
+  <span class="local"><i class="dot" aria-hidden="true"></i>本机工作台</span>
+</aside>
+<main class="workbench-main">
+  <section id="download-pane" aria-labelledby="download-heading" hidden>
+    <header class="heading">
+      <div>
+        <h1 id="download-heading">下载与检索</h1>
+        <p id="auto-description" hidden>所选平台和关键词共用一个目标，未达标时自动补充候选。</p>
+        <p id="download-connection-status" role="status">正在连接检索服务</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="采集方式">
+        <button type="button" id="manual-mode" aria-pressed="true" aria-controls="manual-pane">手动采集</button>
+        <button type="button" id="auto-mode" aria-pressed="false" aria-controls="yt-auto">自动采集 <i id="auto-dot" class="dot" hidden></i></button>
+      </div>
+    </header>
+    <p id="yt-login-warning" class="platform-warning" role="status" hidden></p>
+    <p id="bili-login-warning" class="platform-warning" role="status" hidden></p>
+    <div id="manual-pane">
+    <div class="manual-source" role="group" aria-label="手动采集方式">
+      <button id="keyword-mode" type="button" aria-pressed="true" aria-controls="download-search-form">关键词检索</button>
+      <button id="link-mode" type="button" aria-pressed="false" aria-controls="download-link-form">链接下载</button>
+    </div>
+    <form class="batch-tools download-search-tools" id="download-search-form">
+      <label class="batch-field download-keyword">
+        <span>关键词</span>
+        <input id="download-keyword" name="keyword" type="search" placeholder="输入想找的关键词" maxlength="200" required>
+      </label>
+      <div class="batch-field" role="group" aria-labelledby="download-platform-label">
+        <span id="download-platform-label">检索平台</span>
+        <div class="download-platform-options">
+          <label><input type="checkbox" name="platform" value="youtube" checked> YouTube</label>
+          <label><input type="checkbox" name="platform" value="bilibili"> Bilibili</label>
+        </div>
+      </div>
+      <label class="batch-field">
+        <span>最短时长</span>
+        <select name="min_duration">
+          <option value="0">不限</option>
+          <option value="300">5 分钟</option>
+          <option value="600">10 分钟</option>
+        </select>
+      </label>
+      <label class="batch-field">
+        <span>最低画质</span>
+        <select name="min_height">
+          <option value="0">不限</option>
+          <option value="720">720p</option>
+          <option value="1080">1080p</option>
+        </select>
+      </label>
+      <label class="batch-field download-limit">
+        <span>每平台上限</span>
+        <input name="max_results" type="number" min="1" max="200" value="20" required>
+      </label>
+      <button class="primary" id="download-search-submit" type="submit" aria-describedby="download-connection-status" disabled>检索候选</button>
+    </form>
+    <form class="link-entry" id="download-link-form" hidden>
+      <label class="batch-field link-urls">
+        <span>视频链接 <span id="link-count">每行一条，最多 200 条</span></span>
+        <textarea name="urls" rows="3" required maxlength="64000" spellcheck="false" autocomplete="off" aria-describedby="link-note" placeholder="粘贴 YouTube 或 Bilibili 视频链接，支持混合输入&#10;https://www.youtube.com/watch?v=…&#10;https://www.bilibili.com/video/BV…?p=3"></textarea>
+      </label>
+      <div class="link-settings">
+        <div>
+          <label>解析渠道<select name="provider" aria-describedby="link-note"><option value="native">自有解析</option><option value="greenvideo">GreenVideo</option><option value="bugpk">BugPk（抖音）</option><option value="wanyi">Wanyi</option><option value="direct">视频直链下载</option></select></label>
+          <label>画质<select name="min_height"><option value="0">最高可用</option><option value="720">至少 720p</option><option value="1080">至少 1080p</option></select></label>
+        </div>
+        <div>
+          <label class="media-title" id="media-title" hidden>视频标题<input type="text" name="media_title" autocomplete="off" maxlength="200" placeholder="单条可填，用于历史去重"></label>
+          <label class="link-force"><input type="checkbox" name="force">重新下载已有视频</label>
+          <button type="submit" id="link-preview" disabled>仅解析</button>
+          <button type="submit" id="link-start" class="primary" disabled>解析并下载</button>
+        </div>
+      </div>
+      <div class="media-help" id="media-help" hidden>
+        <button type="button" id="media-copy" hidden>复制原视频链接</button>
+        <a id="media-site" href="https://greenvideo.cc/" target="_blank" rel="noopener noreferrer">打开 GreenVideo ↗</a>
+        <span id="media-tip">在本机解析原视频 → 点击下载 → 复制播放器地址栏的完整网址</span>
+        <button type="button" id="media-switch" class="media-retry">改用视频直链</button>
+      </div>
+      <p class="link-note" id="link-note">默认跳过同平台同名视频。B 站多分 P 链接会先列出分 P，勾选后再下载。带 ?p=3 的链接只下载第 3 P。</p>
+    </form>
+
+    <div class="results-layout">
+      <section class="panel download-candidates" aria-labelledby="download-candidates-heading">
+        <header class="download-panel-heading">
+          <h2 id="download-candidates-heading">候选视频</h2>
+          <span id="download-candidate-count" role="status">0 项候选</span>
+        </header>
+        <div class="download-selection">
+          <label><input id="download-select-all" type="checkbox" disabled><span id="download-select-label">全选可下载项</span></label>
+          <span id="download-selection-count" role="status">已选 0 项</span>
+        </div>
+        <div class="table-wrap">
+          <table aria-labelledby="download-candidates-heading">
+            <thead>
+              <tr><th scope="col">视频标题</th><th scope="col">来源平台</th><th scope="col">时长</th><th scope="col">画质</th><th scope="col">预检状态</th></tr>
+            </thead>
+            <tbody id="download-candidate-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="download-candidates-empty">暂无候选视频</p>
+        <div class="foot download-actions">
+          <span class="download-submit-status" id="download-submit-status" role="status"></span>
+          <button class="primary" id="download-start" type="button" aria-describedby="download-connection-status" disabled>下载所选</button>
+        </div>
+      </section>
+
+      <aside class="panel download-tasks" aria-labelledby="download-tasks-heading">
+        <header class="download-panel-heading">
+          <h2 id="download-tasks-heading">下载任务</h2>
+        </header>
+        <ul class="download-task-list" id="download-task-list" hidden></ul>
+        <p class="empty" id="download-tasks-empty">暂无下载任务</p>
+      </aside>
+    </div>
+    </div>
+    <section id="yt-auto" aria-label="自动采集" hidden>
+      <form id="auto-form" class="auto-form">
+        <label class="batch-field auto-terms">
+          <span>检索关键词 <small>用逗号或换行分隔，最多 30 个</small></span>
+          <textarea name="keywords" rows="2" maxlength="1800" placeholder="例如　多人访谈，圆桌对谈，深度访谈" required></textarea>
+        </label>
+        <div class="batch-field auto-platform-field" role="group" aria-labelledby="auto-platform-label" aria-describedby="auto-hint">
+          <span id="auto-platform-label">检索平台</span>
+          <div class="download-platform-options">
+            <label><input type="checkbox" name="platform" value="youtube" checked> YouTube</label>
+            <label><input type="checkbox" name="platform" value="bilibili"> Bilibili</label>
+          </div>
+        </div>
+        <label class="batch-field"><span>最短时长</span><select name="min_duration">
+          <option value="0">不限</option><option value="300" selected>5 分钟</option><option value="600">10 分钟</option>
+        </select></label>
+        <label class="batch-field"><span>最低画质</span><select name="min_height">
+          <option value="0">不限</option><option value="720">720p</option><option value="1080" selected>1080p</option>
+        </select></label>
+        <label class="batch-field auto-target"><span>合格视频目标</span>
+          <input name="target" type="number" min="1" max="10000" value="10" required>
+        </label>
+        <button class="primary" type="submit" id="auto-start" aria-describedby="auto-hint" disabled>开始自动采集</button>
+      </form>
+      <div class="auto-caption"><span>同平台按视频名称去重 · 质检通过后计数 · Bilibili 每个分 P 单独计数</span>
+        <span id="auto-hint" role="status">最多 10,000 条</span></div>
+      <p id="auto-error" role="alert" hidden></p>
+      <section id="auto-empty" class="panel auto-blank">
+        <div class="auto-demo-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 3v12m-5-5 5 5 5-5"/></svg></div>
+        <h2>开始第一轮自动采集</h2>
+        <p>选择一个或两个平台，填入关键词和希望采集的合格视频总数。</p>
+        <p>关闭网页后任务仍会运行，返回这里即可查看进度。</p>
+      </section>
+      <div id="auto-dashboard" hidden>
+        <section class="panel auto-summary" aria-label="任务概览">
+          <div class="auto-toolbar">
+            <select id="auto-jobs" aria-label="选择自动采集任务"></select>
+            <span id="auto-status" class="badge"></span>
+            <span class="auto-spacer"></span>
+            <a id="auto-results" hidden>查看采集结果</a>
+            <button type="button" id="auto-resume-channels" hidden>恢复受限平台</button>
+            <button type="button" id="auto-resume" hidden>继续采集</button>
+            <button type="button" id="auto-pause" hidden>暂停</button>
+            <button type="button" class="danger" id="auto-stop" hidden>终止</button>
+          </div>
+          <div class="auto-goal">
+            <div><strong id="auto-done">0</strong><span id="auto-goal"></span></div>
+            <span id="auto-policy"></span><b id="auto-pct">0%</b>
+          </div>
+          <div class="download-progress-track" id="auto-progress" role="progressbar" aria-label="已通过质检" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+          <div class="auto-channels" id="auto-channels" role="group" aria-label="平台进度"></div>
+          <div class="auto-metrics" id="auto-metrics"></div>
+          <div id="auto-note" role="status" hidden></div>
+        </section>
+        <div class="results-layout">
+          <section class="panel auto-table">
+            <div class="download-panel-heading">
+              <h2>视频明细</h2>
+              <select id="auto-filter" aria-label="筛选自动采集状态">
+                <option value="all">全部视频</option><option value="active">处理中</option>
+                <option value="review">待处理</option><option value="accepted">已完成</option>
+                <option value="filtered">已过滤或跳过</option>
+              </select>
+            </div>
+            <div class="download-selection" id="auto-review" hidden>
+              <span id="auto-review-count"></span>
+              <div><button id="auto-retry" type="button">全部重试</button> <button id="auto-skip" type="button">全部放弃</button></div>
+            </div>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="视频明细"><table><thead><tr>
+              <th>视频标题</th><th>平台</th><th>命中词</th><th>时长</th><th>画质</th><th>状态</th>
+            </tr></thead><tbody id="auto-rows"></tbody></table></div>
+            <p class="empty" id="auto-no-items">正在检索候选视频</p>
+            <footer class="foot auto-pager"><span id="auto-page"></span>
+              <button id="auto-prev" type="button">上一页</button><button id="auto-next" type="button">下一页</button>
+            </footer>
+          </section>
+          <aside class="auto-side">
+            <section class="panel">
+              <header class="download-panel-heading"><h2>实时进度</h2><span id="auto-active"></span></header>
+              <ul id="auto-streams" class="download-task-list"></ul>
+              <p class="empty" id="auto-idle">等待预检</p>
+            </section>
+            <section class="panel">
+              <header class="download-panel-heading"><h2>关键词进度</h2><span>候选 / 合格</span></header>
+              <div id="auto-sources"></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </section>
+  <section id="results-pane" aria-labelledby="results-heading" hidden></section>
+  <section id="history-pane" aria-labelledby="history-heading">
+    <header class="heading">
+      <div><h1 id="history-heading">历史记录</h1><p>查找节目或创作者，核对同名与近似记录。</p></div>
+      <div class="history-actions">
+        <button class="primary" id="add-history" type="button">＋ 添加历史</button>
+        <button id="export" type="button">导出当前列表</button>
+      </div>
+    </header>
+    <div id="history-feedback" role="status" hidden></div>
+    <section class="stats" aria-label="历史目录统计">
+      <div class="stat"><span>全部历史名称</span><strong id="total">—</strong></div>
+      <div class="stat"><span>电视剧</span><strong id="dramas">—</strong></div>
+      <div class="stat"><span>综艺</span><strong id="variety">—</strong></div>
+      <div class="stat"><span>UP 主与创作者线索</span><strong id="creators">—</strong></div>
+    </section>
+    <div class="history-layout">
+      <section class="panel" aria-label="历史目录">
+        <div class="toolbar">
+          <input id="search" type="search" aria-label="搜索历史名称" placeholder="搜索历史名称…" autocomplete="off">
+          <select id="scope" aria-label="记录范围"><option value="">全部范围</option><option value="works">节目与影视</option><option value="creators">UP 主与创作者</option></select>
+          <select id="category" aria-label="类别"><option value="">全部类别</option></select>
+          <select id="source" aria-label="历史来源"><option value="">全部历史来源</option></select>
+          <button id="reset" type="button">重置</button>
+        </div>
+        <div id="lookup" hidden><span id="check-message" role="status"></span><div id="matches"></div></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="历史目录表格">
+          <table>
+            <thead><tr><th scope="col">节目 / 历史名称</th><th scope="col">类别</th><th scope="col">历史来源</th><th scope="col">记录状态</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="empty" class="empty" hidden>没有找到匹配名称，试试缩短关键词或清除筛选。</div>
+        <div class="foot">
+          <span id="result-count" role="status"></span>
+          <div class="pager"><button id="prev" type="button" aria-label="上一页">←</button><span id="page"></span><button id="next" type="button" aria-label="下一页">→</button></div>
+        </div>
+      </section>
+      <aside class="history-inspector" id="history-inspector" aria-labelledby="inspector-heading" tabindex="-1">
+        <h2 id="inspector-heading">记录详情</h2>
+        <p id="inspector-empty" class="muted">选择一条历史名称查看详情。</p>
+        <div id="inspector-record" hidden>
+          <h3 id="inspector-name"></h3>
+          <dl id="inspector-fields"></dl>
+          <button id="inspector-open" type="button">查看完整记录</button>
+        </div>
+      </aside>
+    </div>
+    <p class="notice">目录按名称登记，已下载文件可在采集结果中核对。</p>
+    <footer><span id="import-info"></span></footer>
+  </section>
+</main>
+<dialog id="entry-dialog"><h2>添加历史</h2><form id="entry-form" style="display:grid;gap:12px">
+<label>作品或视频名称 <input required name="name" maxlength="500"></label>
+<label>内容类别 <input name="category" maxlength="80" list="entry-categories" placeholder="例如：综艺"><datalist id="entry-categories"></datalist></label>
+<label>来源方式 <input name="source" maxlength="200" placeholder="例如：网盘、Bilibili"></label>
+<label>集数或备注 <input name="note" maxlength="1000" placeholder="例如：已下载第 1–3 集"></label>
+<p id="entry-message" role="status">同名记录会合并，季数建议写入名称。</p><div><button class="primary">保存</button> <button type="button" id="entry-cancel">取消</button></div>
+</form></dialog>
+<dialog id="detail"><button class="close" aria-label="关闭详情">×</button><span class="badge">历史名称记录</span><h2 id="detail-name"></h2><dl id="detail-fields"></dl><div class="detail-note">历史名称用于查找。自动登记的视频可在采集结果中查看。</div>
+<div id="record-actions"><button id="record-edit" class="primary">编辑</button> <button id="record-delete" class="danger">删除</button></div>
+<form id="record-form" hidden>
+<label>名称<input name="name" maxlength="500" required></label>
+<label>内容类别<textarea name="categories" rows="2"></textarea></label>
+<label>历史来源<textarea name="sources" rows="2"></textarea></label>
+<label>集数或备注<textarea name="notes" rows="3"></textarea></label>
+<small>多项内容可分行填写。</small>
+<div><button class="primary">保存修改</button> <button type="button" class="record-cancel">取消</button></div>
+</form>
+<div id="delete-prompt" hidden><p id="delete-message"></p><button id="confirm-delete" class="danger">确认删除</button> <button class="record-cancel">取消</button></div>
+<p role="status" id="record-error"></p></dialog>
+<script type="application/json" id="data">__HISTORY_DATA__</script>
+<script>
+const payload=JSON.parse(document.getElementById('data').textContent);
+let records=payload.records;
+const $=id=>document.getElementById(id),norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/gu,'');
+let page=1,filtered=[];const pageSize=20;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function has(r,c){return r.categories.includes(c)}
+function renderCatalogSummary() {
+$('total').textContent=records.length;$('dramas').textContent=records.filter(r=>has(r,'电视剧')).length;$('variety').textContent=records.filter(r=>has(r,'综艺')).length;$('creators').textContent=records.filter(r=>has(r,'B站UP自制')).length;
+    for (const [id, field] of [['category','categories'], ['source','sources']]) {
+        const select = $(id);
+        const previous = select.value;
+        const values = [...new Set(records.flatMap(r => r[field]))].sort((a,b) => a.localeCompare(b, 'zh-CN'));
+        select.replaceChildren(select.options[0], ...values.map(value => new Option(value, value)));
+        if (values.includes(previous)) select.value = previous;
+    }
+    $('entry-categories').replaceChildren(...Array.from($('category').options)
+        .filter(option => option.value).map(option => option.cloneNode(true)));
+$('import-info').textContent=`来源 ${payload.source_name} · 导入 ${new Date(payload.imported_at).toLocaleString('zh-CN')}`;
+}
+renderCatalogSummary();
+let selectedRecord;
+let inspectedRecordId;
+function recordFields(record) {
+    return [
+        ['类别', record.categories.join(' / ') || '未分类'],
+        ['历史来源', record.sources.join(' / ') || '未登记'],
+        ['登记方式', (record.registrations || []).join(' / ') || 'CSV 导入'],
+        ['集数或备注', (record.notes || []).join(' / ') || '未登记']
+    ];
+}
+function showRecordFields(container, fields) {
+    container.replaceChildren();
+    for (const [name, value] of fields) container.append(el('dt', name), el('dd', value));
+}
+function detail(record) {
+    selectedRecord = record;
+    setRecordMode('view');
+    $('detail-name').textContent = record.name;
+    showRecordFields($('detail-fields'), [
+        ...recordFields(record),
+        ['原始名称', record.original_names.join(' / ')],
+        ['导入文件', record.source_rows.length ? payload.source_name : '—'],
+        ['原 CSV 行号', record.source_rows.join('、')]
+    ]);
+    $('detail').showModal();
+}
+function inspectRecord(record, reveal = false) {
+    inspectedRecordId = record?.id;
+    $('inspector-record').hidden = !record;
+    $('inspector-empty').hidden = Boolean(record);
+    for (const row of $('rows').children) {
+        const selected = row.dataset.recordId === inspectedRecordId;
+        row.classList.toggle('is-selected', selected);
+        row.querySelector('button').setAttribute('aria-pressed', String(selected));
+    }
+    if (!record) return;
+    $('inspector-name').textContent = record.name;
+    showRecordFields($('inspector-fields'), recordFields(record));
+    $('inspector-open').onclick = () => detail(record);
+    if (reveal && matchMedia('(max-width: 1040px)').matches) {
+        $('history-inspector').focus();
+    }
+}
+function render() {
+    const query = norm($('search').value);
+    const scope = $('scope').value;
+    const categoryFilter = $('category').value;
+    const sourceFilter = $('source').value;
+    filtered = records.filter(record =>
+        (!scope || has(record, 'B站UP自制') === (scope === 'creators'))
+        && (!query || record.key.includes(query))
+        && (!categoryFilter || has(record, categoryFilter))
+        && (!sourceFilter || record.sources.includes(sourceFilter))
+    );
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.min(page, pages);
+    const first = (page - 1) * pageSize;
+    const visible = filtered.slice(first, first + pageSize);
+    $('rows').replaceChildren();
+    for (const record of visible) {
+        const row = el('tr');
+        row.dataset.recordId = record.id;
+        const name = el('td');
+        const button = el('button', record.name, 'name');
+        button.type = 'button';
+        button.setAttribute('aria-controls', 'history-inspector');
+        button.onclick = () => inspectRecord(record, true);
+        name.append(button);
+        const category = el('td');
+        category.append(el('span', record.categories.join(' / ') || '未分类',
+            'badge' + (has(record, '电视剧') ? ' blue' : '')));
+        row.append(name, category, el('td', record.sources.join(' / '), 'muted'),
+            el('td', (record.registrations || []).join(' / ') || '名称已登记', 'status'));
+        $('rows').append(row);
+    }
+    inspectRecord(visible.find(record => record.id === inspectedRecordId) || visible[0]);
+    $('empty').hidden = filtered.length > 0;
+    $('result-count').textContent = '共 ' + filtered.length + ' 条 · 当前 '
+        + (filtered.length ? first + 1 : 0) + '–' + Math.min(page * pageSize, filtered.length) + ' 条';
+    $('page').textContent = page + ' / ' + pages;
+    $('prev').disabled = page === 1;
+    $('next').disabled = page === pages;
+}
+function filter(){page=1;render();updateLookup();}for(const id of ['search','scope','category','source'])$(id).addEventListener('input',filter);
+$('reset').onclick=()=>{for(const id of ['search','scope','category','source'])$(id).value='';filter();};$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
+function similarity(a,b){const grams=s=>new Set(Array.from({length:Math.max(0,s.length-1)},(_,i)=>s.slice(i,i+2)));const x=grams(a),y=grams(b);return x.size+y.size?2*[...x].filter(g=>y.has(g)).length/(x.size+y.size):0;}
+function updateLookup() {
+    const query = norm($('search').value);
+    const matches = $('matches');
+    matches.replaceChildren();
+    $('lookup').hidden = !query;
+    if (!query) return;
+    const exact = records.find(record => record.key === query);
+    let suggestions = [];
+    if (exact) {
+        $('check-message').textContent = filtered.includes(exact)
+            ? '全库查重 · 已有同名记录' : '全库查重 · 其他筛选范围中已有同名记录';
+        suggestions = [exact];
+    } else {
+        suggestions = records.map(record => ({record, score:similarity(query, record.key)}))
+            .filter(({record, score}) => score >= 0.5 || (Math.min(query.length, record.key.length) >= 3
+                && (query.includes(record.key) || record.key.includes(query))))
+            .sort((a,b) => b.score - a.score).slice(0,8).map(item => item.record);
+        $('check-message').textContent = suggestions.length
+            ? '全库查重 · 没有同名记录，以下名称可能相关' : '全库查重 · 未找到同名或近似记录';
+    }
+    for (const record of suggestions) {
+        const button = el('button', exact ? '查看《' + record.name + '》' : record.name);
+        button.onclick = () => detail(record);
+        matches.append(button);
+    }
+}
+$('detail').querySelector('.close').onclick=()=>$('detail').close();
+$('export').onclick=()=>{const esc=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';const text='\ufeff'+[['序号','内容','节目名称','来源方式'],...filtered.map((r,i)=>[i+1,r.categories.join(' / '),r.name,r.sources.join(' / ')])].map(r=>r.map(esc).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='历史记录_当前筛选.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};render();
+</script></body></html>

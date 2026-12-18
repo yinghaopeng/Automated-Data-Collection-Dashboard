@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>百分百一键去水印 · 视频/图文/文案提取</title>
+    <meta name="description" content="粘贴抖音 / 小红书分享链接，一键解析无水印视频、图文图集，并可提取视频文案。">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- 顶栏 -->
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+            <div class="titles">
+                <div class="name">百分百一键去水印</div>
+                <div class="sub">无水印视频 · 图文图集 · 文案提取</div>
+            </div>
+        </div>
+        <div class="topbar-actions">
+            <button class="api-chip" id="apiChip" onclick="openModal()" aria-haspopup="dialog" aria-label="API Key 配置状态，点击配置">
+                <span class="dot" aria-hidden="true"></span>
+                <span id="apiChipText">API 未配置</span>
+            </button>
+            <button class="icon-round" id="historyBtn" onclick="toggleHistoryDrawer()" title="历史记录" aria-haspopup="dialog" aria-label="历史记录">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                <span class="badge" id="historyBadge"></span>
+            </button>
+            <button class="icon-round" onclick="openHelp()" title="使用说明" aria-haspopup="dialog" aria-label="使用说明">
+                <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <!-- Hero -->
+        <section class="hero">
+            <h1>粘贴链接，<span class="hl">一键</span>拿到无水印资源</h1>
+            <p>抖音 · 小红书 · 通用平台，自动识别视频或图文图集。</p>
+        </section>
+
+        <!-- 输入面板 -->
+        <section class="panel" aria-label="链接输入">
+            <label class="field-label" for="linkInput"><i class="fa-solid fa-link"></i> 分享链接</label>
+            <div class="input-shell">
+                <textarea id="linkInput"
+                    placeholder="粘贴分享链接或含链接的整段文本，例如：&#10;7.50 复制打开抖音，看看「…」https://v.douyin.com/xxxxx/"
+                    oninput="onInput()" onkeydown="onKeydown(event)" aria-describedby="inputHint"></textarea>
+                <button class="input-clear" id="inputClear" onclick="clearInput()" title="清空" aria-label="清空输入框">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="input-meta">
+                <span class="input-hint" id="inputHint"><i class="fa-solid fa-circle-info"></i> 支持 <b>抖音 / 小红书 / 通用平台</b>，App「复制链接」可整段粘贴</span>
+                <button class="paste-btn" onclick="pasteFromClipboard()" title="从剪贴板粘贴">
+                    <i class="fa-solid fa-paste" aria-hidden="true"></i> 粘贴
+                </button>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="parseBtn" onclick="doParse()">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> 获取信息
+                </button>
+                <button class="btn-text" id="extractBtn" onclick="doExtract()" title="提取视频文案（需要 API Key）">
+                    <i class="fa-solid fa-closed-captioning" aria-hidden="true"></i>
+                    <span class="label">提取文案</span>
+                    <span class="need-key">需 Key</span>
+                </button>
+            </div>
+            <div class="alert err" id="alertBox" role="alert">
+                <i class="fa-solid fa-circle-exclamation a-icon" aria-hidden="true"></i>
+                <div class="a-body"><div class="a-title" id="alertTitle"></div><div id="alertMsg"></div></div>
+                <button class="a-close" onclick="clearAlert()" aria-label="关闭提示"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </section>
+
+        <!-- 结果区 -->
+        <section class="result" id="resultBox" aria-live="polite">
+            <div id="mediaZone" class="zone zone-media"></div>
+            <div id="extractZone" class="zone zone-extract"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>百分百一键去水印</span>
+        <span class="dot-sep">·</span>
+        <span>资源由源站提供，请遵守平台版权与使用规范</span>
+    </footer>
+
+    <!-- 回到顶部换链接 -->
+    <button class="fab" id="backTop" onclick="scrollTopFocus()" title="返回顶部换链接" aria-label="返回顶部换链接">
+        <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- API Key 弹窗 -->
+    <div class="modal-bg" id="modalBg" onclick="onModalBgClick(event)">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-head">
+                <span class="m-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+                <div class="m-titles">
+                    <h3 id="modalTitle">配置 API Key</h3>
+                    <div class="m-sub">用于「提取文案」的语音识别</div>
+                </div>
+                <button class="m-close" onclick="closeModal()" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="desc" id="modalKeyDesc">「提取文案」当前后端为<strong>阿里云百炼</strong>，请填写 <code>DASHSCOPE_API_KEY</code>。密钥仅保存在<strong>本浏览器</strong>。</p>
+                <div class="key-shell">
+                    <input type="password" id="apiKeyInput" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false" oninput="onKeyInput()" aria-label="API Key 输入框">
+                    <div class="key-tools">
+                        <button class="key-tool" id="keyToggle" onclick="toggleKeyVisible()" title="显示/隐藏" aria-label="切换密钥可见性"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                        <button class="key-tool" onclick="clearKeyInput()" title="清空输入" aria-label="清空输入"><i class="fa-solid fa-eraser" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+                <div class="key-status" id="keyStatus">
+                    <span class="ks-dot" aria-hidden="true"><i class="fa-solid fa-circle-exclamation"></i></span>
+                    <div class="ks-text">
+                        <strong id="keyStatusTitle">未配置 API Key</strong>
+                        <span id="keyStatusSub">仅可使用「获取信息」，无法提取文案</span>
+                    </div>
+                </div>
+                <div class="modal-hint">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                    获取地址：<a id="modalKeyLink" href="https://help.aliyun.com/zh/model-studio/get-api-key" target="_blank" rel="noopener">阿里云百炼控制台</a>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveKey()"><i class="fa-solid fa-check"></i> 保存</button>
+                </div>
+                <button class="modal-clear" id="modalClear" onclick="clearStoredKey()"><i class="fa-solid fa-trash-can"></i> 清除已保存的密钥</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助弹窗 -->
+    <div class="modal-bg" id="helpBg" onclick="onHelpBgClick(event)">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+            <div class="modal-head">
+                <span class="m-icon" aria-hidden="true"><i class="fa-solid fa-circle-question"></i></span>
+                <div class="m-titles">
+                    <h3 id="helpTitle">使用说明</h3>
+                    <div class="m-sub">三步搞定，无需登录</div>
+                </div>
+                <button class="m-close" onclick="closeHelp()" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="field"><div class="val boxed"><strong>1. 粘贴链接</strong><br>把抖音/小红书的分享链接（或整段分享文案）粘贴到输入框，支持通用平台兜底。</div></div>
+                <div class="field"><div class="val boxed"><strong>2. 获取信息</strong><br>拿到无水印视频（可在线播放/下载），或图文图集（小红书提供 PNG 高清 / WebP 轻量）。<em style="color:var(--muted)">无需 API Key。</em></div></div>
+                <div class="field"><div class="val boxed"><strong>3. 提取文案</strong><br>识别视频语音生成文字稿，支持复制与导出 Markdown。<em style="color:var(--muted)">需配置 API Key。</em></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 手动复制降级弹窗（非安全上下文/剪贴板不可用时） -->
+    <div class="modal-bg" id="copyBg" onclick="onCopyBgClick(event)">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+            <div class="modal-head">
+                <span class="m-icon" aria-hidden="true"><i class="fa-regular fa-clipboard"></i></span>
+                <div class="m-titles">
+                    <h3 id="copyTitle">手动复制</h3>
+                    <div class="m-sub">当前环境无法自动复制</div>
+                </div>
+                <button class="m-close" onclick="closeCopyFallback()" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="desc">检测到当前处于<strong>非安全上下文</strong>（如通过局域网 IP 访问），浏览器已禁用一键复制。请在下方文本框中按 <code>Ctrl/⌘ + C</code> 手动复制；如需恢复一键复制，请改用 <code>localhost</code> 或 <code>HTTPS</code> 访问。</p>
+                <textarea id="copyFallbackText" class="copy-fallback-ta" readonly aria-label="待复制内容"></textarea>
+                <div class="modal-actions">
+                    <button class="btn btn-ghost" onclick="closeCopyFallback()">关闭</button>
+                    <button class="btn btn-primary" onclick="reselectCopyText()"><i class="fa-solid fa-i-cursor"></i> 重新全选</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录抽屉 -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeHistoryDrawer()"></div>
+    <aside class="drawer" id="historyDrawer" role="dialog" aria-modal="true" aria-label="历史记录">
+        <div class="drawer-head">
+            <span class="drawer-title"><i class="fa-solid fa-clock-rotate-left"></i> 历史记录</span>
+            <button class="drawer-close" onclick="closeHistoryDrawer()" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-body" id="historyList"></div>
+        <div class="drawer-foot" id="historyFoot"></div>
+    </aside>
+
+    <!-- 图集下载格式二级菜单（body 级浮层） -->
+    <div class="dl-menu" id="dlMenu" role="menu" aria-label="选择下载格式"></div>
+
+    <!-- 灯箱 -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+        <button class="lb-close" onclick="closeLightbox()" aria-label="关闭预览"><i class="fa-solid fa-xmark"></i></button>
+        <div class="lb-stage" id="lightboxStage">
+            <img id="lightboxImg" src="" alt="图片预览" draggable="false">
+        </div>
+        <div class="lb-tools" aria-label="图片缩放控制">
+            <button type="button" class="lb-tool" id="lbZoomOut" title="缩小" aria-label="缩小"><i class="fa-solid fa-minus"></i></button>
+            <button type="button" class="lb-tool" id="lbZoomReset" title="适应屏幕" aria-label="适应屏幕"><i class="fa-solid fa-compress"></i></button>
+            <button type="button" class="lb-tool" id="lbZoomIn" title="放大" aria-label="放大"><i class="fa-solid fa-plus"></i></button>
+        </div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

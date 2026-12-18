@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+here="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+runtime="$(cd -- "$here/../../runtime" && pwd -P)"
+export PYTHONPATH="$runtime/browser/python" PYTHONNOUSERSITE=1
+export PLAYWRIGHT_BROWSERS_PATH="$runtime/browser/browsers"
+export LD_LIBRARY_PATH="$runtime/browser/sysroot/usr/lib/x86_64-linux-gnu:$runtime/main/lib"
+exec "$runtime/main/bin/python" -X utf8 -B "$here/search_videos.py" --channel chromium --headless --output-dir "$here/results" "$@"

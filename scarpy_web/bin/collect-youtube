@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
+runtime="$(dirname -- "$root")/runtime"
+export PATH="$runtime/main/bin:$runtime/youtube/bin:/usr/bin:/bin"
+export PYTHONPATH="$runtime/youtube/packages:$root/app"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+config="${SCARPY_AGENT_CONFIG:-$root/data/.settings/agent.json}"
+exec "$runtime/main/bin/python" -B "$root/app/agent_pipeline.py" --config "$config" "$@" --platform youtube

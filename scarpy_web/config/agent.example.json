@@ -1,0 +1,9 @@
+{
+  "paths": {
+    "youtube_config": "config/youtube.json",
+    "topic_batches_root": "data/batches"
+  },
+  "llm": {
+    "enabled": false
+  }
+}

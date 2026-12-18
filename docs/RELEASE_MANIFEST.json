@@ -1,0 +1,472 @@
+{
+  "phase": "linux-x86_64",
+  "time_bjt": "2026-12-18T15:12:16",
+  "port": 18766,
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "308bc58139f9102c97c27d76ba057694873b1433a1781a2175fa39a2e2ef07b2",
+      "executable": false
+    },
+    {
+      "path": "README.md",
+      "sha256": "55397e2182d0966a7973457f3f36ad3131c701cb919860b386cb056ad2b42a41",
+      "executable": false
+    },
+    {
+      "path": "bili_project/MultiTask/bilibili_videos_get_duration_Nonefiltered_V2_BBDownT.py",
+      "sha256": "d28c8edc9e851ae178628c150d2363794b33f9f07889aa7590471af646e85107",
+      "executable": false
+    },
+    {
+      "path": "bili_project/headless-search/search-bilibili",
+      "sha256": "b8685bdc3a7066dc6d87ca9c1d8166ef13dffa8df8d420764af281d22e27aa95",
+      "executable": true
+    },
+    {
+      "path": "bili_project/headless-search/search_videos.py",
+      "sha256": "15aa924a18272052b4519ba926b8f8d81d8ba630a581334cb3813b25c8f2a71a",
+      "executable": false
+    },
+    {
+      "path": "requirements/bili-media-linux-64.lock",
+      "sha256": "85f861f4b6fd08310eafc265011f7f45553f97ec954c3e74bb762c39c1c9f937",
+      "executable": false
+    },
+    {
+      "path": "requirements/bilibili.txt",
+      "sha256": "57f3d425b65dc7ed7e830633475797fad44f0b1c635c86d48694d0000b2400b9",
+      "executable": false
+    },
+    {
+      "path": "requirements/main-linux-64.lock",
+      "sha256": "4e6d33581c52beae27e155e21c9fdaa35201a8df16671a778de3fecf2bd551dc",
+      "executable": false
+    },
+    {
+      "path": "requirements/requirements.txt",
+      "sha256": "51b1a18486985c05b3937100e724d95988a21ace9b54b4c7496719b7a12a6f7e",
+      "executable": false
+    },
+    {
+      "path": "requirements/workspace.txt",
+      "sha256": "2fa0b8919ecbc70f3584fc69212b8c4ea8943194c4102d23e60ba1f672d8b556",
+      "executable": false
+    },
+    {
+      "path": "requirements/youtube.txt",
+      "sha256": "b38c14a26ad9fc7e565e79a7eae5e467f2cfc5edba4976eee57e3642105b3271",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/.gitignore",
+      "sha256": "e3b7c2bdc1231c7e691071e74b80555f19874ff0058e637c5e1a6e62de6cf24e",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/README.md",
+      "sha256": "57d2bbddae0f9688488c6f136a717abdcb83469701a260f66e041237a735c583",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/LICENSE",
+      "sha256": "d5f30bdc4d3b9330b6b0cc2d798af4bf8f7dafa18c83d56031047f4eb8fb4abd",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/agent_pipeline.py",
+      "sha256": "c2cde6191f6744f62fb38555dfa8dacd0236774ce495e36c7085297bd7cea92d",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/batch_contract.py",
+      "sha256": "8fd3000494197fd20a311b13012365c915eb617796436c08706788fc9a971a42",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/batch_worker.py",
+      "sha256": "d5818a88f0a5526be169f74f814591d11a4bd40cc027f1f228525e3fa42c8e88",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/bilibili_auto.py",
+      "sha256": "9ac3be84398a45b6080e96ef00e07e10baebf964ff5f05576ad6dcecb97df1fd",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/bilibili_tasks.py",
+      "sha256": "b50f34e0d90ae9dbdaa6c1984617becb659e778d55d585d03803eed6322a8985",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/bugpk.py",
+      "sha256": "b75e3807916a91bec9d071e50a7f35051de5001455b85a547262628aa41ebd33",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/checkpoints.py",
+      "sha256": "3ba1725bc928736d6dac559a6234f375394bc6595afb540c77d4fc4216fdfd86",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/console_output.py",
+      "sha256": "cc8d928191a41fcb7729edfcb0b2c15ceaf1bcf60df6f7b3a06f44a570f6be31",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/direct_media.py",
+      "sha256": "dbcdf771bc0d9ce1766c099038f907186350fc1bac39b05b827d08dfcf4ab625",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/doctor.py",
+      "sha256": "813e9577847fc82038299335efa0dc46ea556e60dbaf0aedcdda65a2cb70ddb9",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/executor.py",
+      "sha256": "4388abef5eca6d7b51b337287740a7731d80edf8ac9c9732ceae581897f5942f",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/green_video.py",
+      "sha256": "b9683617ffc8b5b5456045e501ce52a30aea6ab994985c045aa2efbce68f786f",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/history_page.py",
+      "sha256": "ef71032d1ba84a8d9f42fcd6940a35682f06e4bd3d4447de767a09f5381b4a4a",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/history_view.html",
+      "sha256": "4c6e8952737d4ad2cc72243e57d89d6ed6247ab39fb0f718cd3113b2d8b1df43",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/language_check.py",
+      "sha256": "4f70f790821cef497ac60afaf0925408a64311fa2e874fe77299ba6d69714141",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/link_tasks.py",
+      "sha256": "50a463927de1c7469f343a08fd47c787bf66ef4dee13aebf75c802ca0cbc26e5",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/llm_fallback.py",
+      "sha256": "e93df0e5e91ac7a5ebd3f17108c41c02fe1cebf36962792b6c88c4a9917202a9",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/media_item.py",
+      "sha256": "c027bb7b1cf67519b370477e36850e483031107c87bb8d5989a8f0d93a96da84",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platform_detector.py",
+      "sha256": "e9a57e1b0d7ffe4f2158e03286b023557039f28c201f389945895b03530d4253",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/requirements.txt",
+      "sha256": "82dbc2311496cedaca23d94274f2786d7ea754b0d7b59ea082d9e42c119b1e05",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/run_youtube_pipeline.py",
+      "sha256": "7372d295e90d7e0309e032ec02e4489293449310e983b242c3d7d80e355caee0",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/youtube_discover.py",
+      "sha256": "44b9e920ee475781783a9b6032b6f9dad708a621466e9316e29c73fe21384780",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/youtube_download.py",
+      "sha256": "d87c11ba03dd46c4292afbe28f806394ef1389e4d2b5d964f273063c90e19ea7",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/youtube_keyword_pipeline.py",
+      "sha256": "200e52acd77e30c9df5a145361b9c6ad028da21788e22d9348c3eebd8b76b3bd",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/youtube_quality_check.py",
+      "sha256": "5e18fc295cb0fc91b4d1b3174c93d0dd70152bf6bbb95018c3fb08166b9927b2",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/platforms/youtube/youtube_search_discover.py",
+      "sha256": "5c407ac90d3c3df12274010bdb37747011f09bca765d2d37e30572c2fa343677",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/process_control.py",
+      "sha256": "09ed3efe14df400a6611e46cbb2a9de1b031804b0c6233d0553eade97dbc8f37",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/release_paths.py",
+      "sha256": "245002645371dc083f48d18a86e052b2f78f4acd33bfe05ca64e941e4af398b3",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/result_page.py",
+      "sha256": "4c1d4d614c881d609c7ec0f98c60df171561fb75acc3f347842c2ca903f380e3",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/task_config.py",
+      "sha256": "41bc568eb56541c81d9aa5a13b6cf8daa6cc491d0edc75f9fa53ad99e3689fb7",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/task_writer.py",
+      "sha256": "7328f0e2111190d6f441fedf4669c1ddde3d7b930736b5923082d019bdba3dc7",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/title_filters.py",
+      "sha256": "9e99098e855f007b338114ad912281747d0d9b2c76e062689f147608d54f9852",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/topic_pipeline.py",
+      "sha256": "6303b01dff770147dd326de8d7a6a1fabaa75a12688c0df8e52b7ab7bb2842ce",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/url_parser.py",
+      "sha256": "f1fa44080c8478f8e357743855c419191d3e3496346f64ad51f199544165fe27",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/url_precheck.py",
+      "sha256": "54b8b93a2a3ba964ca52922aede596107dfe76135d8c7f5f2cd8538ccf812b29",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/wanyi_resolver.py",
+      "sha256": "4ec89b94f75ca4e25642bb630b9c95886127761965e0e3937fb4372993d9ecdb",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/workbench_service.py",
+      "sha256": "b9e4c086a9a1be52fe7592b3a668d1e0d702c3e9c5c8480e31a94b0ec4cfc763",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/workspace_searches.py",
+      "sha256": "304093e19c99705a7b7d6b9132b9b992d644bf3672c081d0ccfe6123dcd0b446",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/workspace_server.py",
+      "sha256": "a9301878ebbd50fc6b59b940c03af627a1128529946be310a8d0d8d4107accea",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/workspace_tasks.py",
+      "sha256": "9a5bd37c30ddbc5ccbf12d25210b99cc10c648eb014600bdec2e976966e79abb",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/workspace_view.js",
+      "sha256": "91b5a4a553ef0e1d064851307f16ee12af1d7c81d495ef4a266221324b1b51a8",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/youtube_auto.py",
+      "sha256": "b13bb280979898bc60208320baeb60e1338175939037375b03f3ad2735f3b1e5",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/youtube_queue.py",
+      "sha256": "3c0ccbd2aba62757e46df72998debf2afa978f22e6ab568eea6f748902ebdd0f",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/youtube_runtime.py",
+      "sha256": "30eb7d17a1ea2140e4f4b709dcb08d630ef6c3be80ce6e5ef812b30c96284a59",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/youtube_tasks.py",
+      "sha256": "006ee7be05597cb5bfd8a17a91d02948acca94dfd36c10751c1afa80f26e52c3",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/app/youtube_transfer.py",
+      "sha256": "8bc6480f1c8bbdd71c25e3eb31ec5957b24d47684b10fb60a772df0477244940",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/bin/collect-youtube",
+      "sha256": "a2e7ffcadea380507e36dca242cfd0e0c1b1626d7edf3f62daf08a9f742c12a5",
+      "executable": true
+    },
+    {
+      "path": "scarpy_web/bin/workbench",
+      "sha256": "dab9480d924c60996642036ebc078382e5df73072e291fa28aa5ccf5a46bab28",
+      "executable": true
+    },
+    {
+      "path": "scarpy_web/config/agent.example.json",
+      "sha256": "6d3a7b299bad28dae41d308beac3237c2f0ddbc0f823f9af25a1252dee019b92",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/config/web.example.json",
+      "sha256": "52e81a888b215e6a847b63f68c52257bd95686f0e1a70b3c7ede1220f9a720dd",
+      "executable": false
+    },
+    {
+      "path": "scarpy_web/config/youtube.example.json",
+      "sha256": "db125e6a6e5e704de367f9744dabdc223b6cd2a3c6ac8cea335ee86dbc635d2c",
+      "executable": false
+    },
+    {
+      "path": "scripts/check_runtime.py",
+      "sha256": "ebfe8a28d224d293af7cf08d834dcd3978d8ad79cd16d15a4481d8cba6467de1",
+      "executable": false
+    },
+    {
+      "path": "scripts/fetch_tools.py",
+      "sha256": "8a214cf3a98201ab648379bfc8687e0b73d3e17e5a97c76ae4c6d191e4237862",
+      "executable": false
+    },
+    {
+      "path": "scripts/install-linux.sh",
+      "sha256": "7825f9a95e1128cab47881b5744d31aacfd9603577e423790664f311e63dbfa4",
+      "executable": true
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/.gitignore",
+      "sha256": "c9f4950e55813b5ecf4f3b8531fe5afdd1041f723a74e224d26bbe7f230a2141",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/CLAUDE.md",
+      "sha256": "e1b84865ee28719ece6db7b7bc93a5eead1e144a05f538d7146c78c80762efc5",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/LICENSE",
+      "sha256": "a38bf12c3f1d540a7f5ff2b53384173aeede0d3611ced8bcbbc7124a95a6e492",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/README.md",
+      "sha256": "b9c169afc051e0bfcc75f1c343c4bd85e5a5a2b046cdf2f4c301654591b255b0",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/UPSTREAM_SYNC.md",
+      "sha256": "0c3498f4ef28ec06dde30220d0a5c98df9e2fe1aae0b111a11c5ca9e93fdac63",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/pyproject.toml",
+      "sha256": "88d84bf44c200ad2a7140b84b8c0c7327df40a9a9bc34d6607fcfa5e6dd37aee",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/uv.lock",
+      "sha256": "bc20f453ac85d5a32657cbc35a4ce14653343542fa32c625fe4c8ee02c9e97d5",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi-watermark-skill/SKILL.md",
+      "sha256": "7c2f58e1e516bc0e2017820b6fa454f643b93cffd0aeffad4a20255971c33ea3",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi-watermark-skill/scripts/media_cli.py",
+      "sha256": "a760be293def1ec8060207de3939affffa448cc817a50f97665dc706fe639606",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/__init__.py",
+      "sha256": "5e245f60ba63eb63c1d7569c448cdd0102bcc027595e49240f0141d25947b543",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/__main__.py",
+      "sha256": "3d6c25f5facd051074fe96a08a7a2387b84eeef03dc6bc0f20d0b5596b4b30f1",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/cli.py",
+      "sha256": "bc2d598face7eb68a5b8dfbd85d7f82d2c9459bb8833197c08a5c2c165fc323b",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/diagnostics.py",
+      "sha256": "bf1a19c2da9fcec1acc19a94c0947c7a76c317f88981ba01d1f53b8f68824c57",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/douyin_processor.py",
+      "sha256": "356d8691e4d05e785a308f5108b1bff2b014ab8524b6ded475b9e39058f7f944",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/generic_extractor.py",
+      "sha256": "b5d161fde076e12f5f31f4d4f1dd5a31fac62d8dd91430b304d0adee66405e5c",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/media_fetch.py",
+      "sha256": "73f1f5bfe0e97db7d7d06549fb900028de3d126a01c34c11cad93dd68970f1c9",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/resolver.py",
+      "sha256": "7858113ac47787ec777418e2d53a004e446bec32cecd68766a179138abef6859",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/server.py",
+      "sha256": "277fb6c4ec59cffe562f166efa29b13d0c8d0e64aa682e3f3e5fbd81aee2ca78",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/siliconflow_asr.py",
+      "sha256": "43ba664004a9e0c8e96c08d8cecd210da7ab09c5ca069e4a83c0e0b587fb70d2",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/transcription.py",
+      "sha256": "51bf7427c97f81d8ac5a794bc8d3bc6dd04a06eb9a136432980da5766fabab4c",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/wanyi_watermark/xiaohongshu_processor.py",
+      "sha256": "1adb894ff4af4c788d24e2f398950dfbac42875d376f4a47445e4442da22d107",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/web/app.py",
+      "sha256": "c8d796324fbbbf67905e8ef33d56c281ce0ba7b38784f18dfb684d6dea39689b",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/web/static/app.js",
+      "sha256": "ce373acb965757d51101f464fd50f5c220d0a85a05affa242f59ea7dbf1f7367",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/web/static/styles.css",
+      "sha256": "a9df6ed9d173584ee05d0304db9125d693dec0426c29f46ce8e71a9284aa4fed",
+      "executable": false
+    },
+    {
+      "path": "wanyi/wanyi-watermark-master/web/templates/index.html",
+      "sha256": "a968c87db17f289493c4013a09fcd508df93eb1e623762f0e9627e4c4ac3cd9c",
+      "executable": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+web="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
+runtime="$(dirname -- "$web")/runtime"
+export HOME="$runtime/home" TMPDIR="$runtime/tmp"
+export PATH="$runtime/main/bin:/usr/bin:/bin"
+unset PYTHONPATH PYTHONHOME http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+exec "$runtime/main/bin/python" -I -B "$web/app/workbench_service.py" "$@"

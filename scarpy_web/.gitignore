@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+data/
+logs/
+run/
+private_cookies/
+.youtube-runtime/
